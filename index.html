@@ -18,11 +18,11 @@ h1{margin:0;font:600 clamp(28px,5vw,38px)/1.1 'Cormorant Garamond',Georgia,serif
 .live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .live.on i{background:var(--yes);box-shadow:0 0 8px var(--yes)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .stat b{display:block;font:600 clamp(32px,6vw,44px)/1 'Inter',sans-serif;font-variant-numeric:tabular-nums}
 .stat span{color:var(--soft);font-size:14px}
-.stat.yes b{color:var(--yes)}.stat.no b{color:var(--no)}.stat.all b{color:var(--gold)}
+.stat.yes b{color:var(--yes)}.stat.ppl b{color:var(--ink)}.stat.no b{color:var(--no)}.stat.all b{color:var(--gold)}
 .bar{height:8px;border-radius:4px;background:rgba(232,160,143,.35);overflow:hidden;margin:14px 0 26px}
 .bar div{height:100%;width:0;background:var(--yes);transition:width .5s}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
@@ -41,15 +41,16 @@ th{font-size:13px;font-weight:500;color:var(--mute);background:rgba(255,255,255,
 tr:last-child td{border-bottom:0}
 td.n{color:var(--mute);width:48px;font-variant-numeric:tabular-nums}
 td.t{color:var(--soft);white-space:nowrap;font-size:14px}
+td.g{font-variant-numeric:tabular-nums;font-weight:600}
 .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
 .pill.yes{background:rgba(127,209,168,.15);color:var(--yes)}.pill.no{background:rgba(232,160,143,.15);color:var(--no)}
 .empty{padding:36px 16px;text-align:center;color:var(--mute)}
 .note{margin-top:10px;color:var(--mute);font-size:13px;min-height:1.4em}
 @media(max-width:600px){
-  .stats{gap:8px}.stat{padding:12px}
+  .stats{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}
   thead{display:none}
-  tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 14px;border-bottom:1px solid rgba(201,165,92,.14)}
-  td{padding:0;border:0}td.n{grid-row:span 2;width:auto}td.t{grid-column:2/4;font-size:13px}
+  tr{display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 10px;padding:12px 14px;border-bottom:1px solid rgba(201,165,92,.14)}
+  td{padding:0;border:0}td.n{grid-row:span 2;width:auto}td.t{grid-column:2/5;font-size:13px}
 }
 </style>
 </head>
@@ -66,6 +67,7 @@ td.t{color:var(--soft);white-space:nowrap;font-size:14px}
 <div class="stats">
 <div class="stat all"><b id="c-all">–</b><span>Total responses</span></div>
 <div class="stat yes"><b id="c-yes">–</b><span>Attending</span></div>
+<div class="stat ppl"><b id="c-ppl">–</b><span>Total people</span></div>
 <div class="stat no"><b id="c-no">–</b><span>Not attending</span></div>
 </div>
 <div class="bar" aria-hidden="true"><div id="bar"></div></div>
@@ -83,8 +85,8 @@ td.t{color:var(--soft);white-space:nowrap;font-size:14px}
 
 <div class="table">
 <table>
-<thead><tr><th>#</th><th>Name</th><th>Response</th><th>Received</th></tr></thead>
-<tbody id="rows"><tr><td colspan="4" class="empty">Loading responses…</td></tr></tbody>
+<thead><tr><th>#</th><th>Name</th><th>Response</th><th>People</th><th>Received</th></tr></thead>
+<tbody id="rows"><tr><td colspan="5" class="empty">Loading responses…</td></tr></tbody>
 </table>
 </div>
 <p class="note" id="note" aria-live="polite"></p>
@@ -115,14 +117,16 @@ function render() {
   $('c-all').textContent = all.length;
   $('c-yes').textContent = yes;
   $('c-no').textContent = all.length - yes;
+  $('c-ppl').textContent = all.reduce((t, r) => t + r.guests, 0);
   $('bar').style.width = all.length ? (yes / all.length * 100) + '%' : '0';
   const list = visible();
   $('rows').innerHTML = list.length ? list.map((r, i) => `<tr>
     <td class="n">${i + 1}</td>
     <td>${esc(r.name)}</td>
     <td><span class="pill ${r.attending ? 'yes' : 'no'}">${r.attending ? 'Attending' : 'Not attending'}</span></td>
+    <td class="g">${r.attending ? r.guests : '—'}</td>
     <td class="t">${r.time ? esc(fmt.format(r.time)) : '—'}</td></tr>`).join('')
-    : `<tr><td colspan="4" class="empty">${all.length ? 'No names match.' : 'No responses yet.'}</td></tr>`;
+    : `<tr><td colspan="5" class="empty">${all.length ? 'No names match.' : 'No responses yet.'}</td></tr>`;
 }
 
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
@@ -133,15 +137,15 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 $('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
 
 $('copy').addEventListener('click', async () => {
-  const text = visible().map((r, i) => `${i + 1}. ${r.name}`).join('\n');
+  const text = visible().map((r, i) => `${i + 1}. ${r.name}${r.attending && r.guests > 1 ? ' (' + r.guests + ')' : ''}`).join('\n');
   try { await navigator.clipboard.writeText(text); $('note').textContent = `Copied ${visible().length} names.`; }
   catch (e) { $('note').textContent = 'Could not copy on this browser.'; }
 });
 
 $('csv').addEventListener('click', () => {
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const lines = [['#', 'Name', 'Response', 'Received (Dubai time)'].map(q).join(',')]
-    .concat(visible().map((r, i) => [i + 1, r.name, r.attending ? 'Attending' : 'Not attending', r.time ? fmt.format(r.time) : ''].map(q).join(',')));
+  const lines = [['#', 'Name', 'Response', 'People', 'Received (Dubai time)'].map(q).join(',')]
+    .concat(visible().map((r, i) => [i + 1, r.name, r.attending ? 'Attending' : 'Not attending', r.attending ? r.guests : 0, r.time ? fmt.format(r.time) : ''].map(q).join(',')));
   const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = 'AQT-RSVP-responses.csv';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -156,7 +160,9 @@ try {
     clearTimeout(timer);
     all = snap.docs.map(d => {
       const x = d.data();
-      return { name: typeof x.name === 'string' ? x.name : d.id, attending: x.attending === true, time: x.createdAt?.toDate?.() || null };
+      const attending = x.attending === true;
+      const g = Number.isInteger(x.guests) && x.guests > 0 ? Math.min(x.guests, 10) : 1;
+      return { name: typeof x.name === 'string' ? x.name : d.id, attending, guests: attending ? g : 0, time: x.createdAt?.toDate?.() || null };
     }).sort((a, b) => (b.time || 0) - (a.time || 0));
     setLive(true, 'Live · updates automatically');
     render();
