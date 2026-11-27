@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AQT Anniversary · RSVP Responses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07111e;--panel:#0C1A2C;--ink:#F5EFDF;--soft:#C9CFD9;--mute:#9AA3B2;--line:rgba(201,165,92,.28);--gold:#E4C27C;--yes:#7FD1A8;--no:#E8A08F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#172b42,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 'Inter',system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{margin:0;font:600 clamp(28px,5vw,38px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.live.on i{background:var(--yes);box-shadow:0 0 8px var(--yes)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.stat b{display:block;font:600 clamp(32px,6vw,44px)/1 'Inter',sans-serif;font-variant-numeric:tabular-nums}
+.stat span{color:var(--soft);font-size:14px}
+.stat.yes b{color:var(--yes)}.stat.no b{color:var(--no)}.stat.all b{color:var(--gold)}
+.bar{height:8px;border-radius:4px;background:rgba(232,160,143,.35);overflow:hidden;margin:14px 0 26px}
+.bar div{height:100%;width:0;background:var(--yes);transition:width .5s}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tabs button{min-height:44px;padding:0 16px;background:transparent;border:0;color:var(--soft);font:500 15px 'Inter',sans-serif;cursor:pointer}
+.tabs button+button{border-left:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:rgba(228,194,124,.16);color:var(--gold)}
+input[type=search]{flex:1 1 200px;min-height:44px;padding:0 14px;font:16px 'Inter',sans-serif;color:var(--ink);background:#0A1626;border:1px solid var(--line);border-radius:10px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--gold);border-radius:10px;background:transparent;color:var(--gold);font:600 15px 'Inter',sans-serif;cursor:pointer}
+.btn:hover{background:rgba(228,194,124,.12)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.table{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid rgba(201,165,92,.14)}
+th{font-size:13px;font-weight:500;color:var(--mute);background:rgba(255,255,255,.02)}
+tr:last-child td{border-bottom:0}
+td.n{color:var(--mute);width:48px;font-variant-numeric:tabular-nums}
+td.t{color:var(--soft);white-space:nowrap;font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.yes{background:rgba(127,209,168,.15);color:var(--yes)}.pill.no{background:rgba(232,160,143,.15);color:var(--no)}
+.empty{padding:36px 16px;text-align:center;color:var(--mute)}
+.note{margin-top:10px;color:var(--mute);font-size:13px;min-height:1.4em}
+@media(max-width:600px){
+  .stats{gap:8px}.stat{padding:12px}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 14px;border-bottom:1px solid rgba(201,165,92,.14)}
+  td{padding:0;border:0}td.n{grid-row:span 2;width:auto}td.t{grid-column:2/4;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<h1>RSVP Responses</h1>
+<p class="sub">AQT Anniversary Celebration · Saturday, 5 December 2026</p>
+</div>
+<span class="live" id="live"><i></i><span id="live-text">Connecting…</span></span>
+</header>
+
+<div class="stats">
+<div class="stat all"><b id="c-all">–</b><span>Total responses</span></div>
+<div class="stat yes"><b id="c-yes">–</b><span>Attending</span></div>
+<div class="stat no"><b id="c-no">–</b><span>Not attending</span></div>
+</div>
+<div class="bar" aria-hidden="true"><div id="bar"></div></div>
+
+<div class="tools">
+<div class="tabs" role="group" aria-label="Filter">
+<button type="button" data-f="all" aria-pressed="true">All</button>
+<button type="button" data-f="yes" aria-pressed="false">Attending</button>
+<button type="button" data-f="no" aria-pressed="false">Not attending</button>
+</div>
+<input type="search" id="q" placeholder="Search name…" aria-label="Search by name">
+<button class="btn" type="button" id="copy">Copy names</button>
+<button class="btn" type="button" id="csv">Download CSV</button>
+</div>
+
+<div class="table">
+<table>
+<thead><tr><th>#</th><th>Name</th><th>Response</th><th>Received</th></tr></thead>
+<tbody id="rows"><tr><td colspan="4" class="empty">Loading responses…</td></tr></tbody>
+</table>
+</div>
+<p class="note" id="note" aria-live="polite"></p>
+</div>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyBxzEKOQ8NrNqgeJp1XePLEsbEKXdXHla4",
+  authDomain: "my-wedding-cards.firebaseapp.com",
+  projectId: "my-wedding-cards"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const COLLECTION = 'rsvp_aqt_anniversary_2026';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+let all = [], filter = 'all', query = '';
+
+const visible = () => all.filter(r =>
+  (filter === 'all' || (filter === 'yes') === r.attending) &&
+  (!query || r.name.toLowerCase().includes(query)));
+
+function render() {
+  const yes = all.filter(r => r.attending).length;
+  $('c-all').textContent = all.length;
+  $('c-yes').textContent = yes;
+  $('c-no').textContent = all.length - yes;
+  $('bar').style.width = all.length ? (yes / all.length * 100) + '%' : '0';
+  const list = visible();
+  $('rows').innerHTML = list.length ? list.map((r, i) => `<tr>
+    <td class="n">${i + 1}</td>
+    <td>${esc(r.name)}</td>
+    <td><span class="pill ${r.attending ? 'yes' : 'no'}">${r.attending ? 'Attending' : 'Not attending'}</span></td>
+    <td class="t">${r.time ? esc(fmt.format(r.time)) : '—'}</td></tr>`).join('')
+    : `<tr><td colspan="4" class="empty">${all.length ? 'No names match.' : 'No responses yet.'}</td></tr>`;
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+}));
+$('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
+
+$('copy').addEventListener('click', async () => {
+  const text = visible().map((r, i) => `${i + 1}. ${r.name}`).join('\n');
+  try { await navigator.clipboard.writeText(text); $('note').textContent = `Copied ${visible().length} names.`; }
+  catch (e) { $('note').textContent = 'Could not copy on this browser.'; }
+});
+
+$('csv').addEventListener('click', () => {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [['#', 'Name', 'Response', 'Received (Dubai time)'].map(q).join(',')]
+    .concat(visible().map((r, i) => [i + 1, r.name, r.attending ? 'Attending' : 'Not attending', r.time ? fmt.format(r.time) : ''].map(q).join(',')));
+  const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'AQT-RSVP-responses.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+const setLive = (on, text) => { $('live').classList.toggle('on', on); $('live-text').textContent = text; };
+const timer = setTimeout(() => { if (!all.length) setLive(false, 'Still connecting…'); }, 10000);
+
+try {
+  const db = getFirestore(initializeApp(firebaseConfig));
+  onSnapshot(collection(db, COLLECTION), snap => {
+    clearTimeout(timer);
+    all = snap.docs.map(d => {
+      const x = d.data();
+      return { name: typeof x.name === 'string' ? x.name : d.id, attending: x.attending === true, time: x.createdAt?.toDate?.() || null };
+    }).sort((a, b) => (b.time || 0) - (a.time || 0));
+    setLive(true, 'Live · updates automatically');
+    render();
+  }, err => {
+    clearTimeout(timer); console.error(err);
+    setLive(false, 'Not connected');
+    $('rows').innerHTML = '<tr><td colspan="4" class="empty">Could not load responses. Check the connection and Firestore rules.</td></tr>';
+  });
+} catch (e) {
+  console.error(e); setLive(false, 'Not connected');
+}
+</script>
+</body>
+</html>
